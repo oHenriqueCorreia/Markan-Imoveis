@@ -1,0 +1,5 @@
+fontes/imoveis/
+fontes/videos/*.mp4
+site/
+node_modules/
+.git/

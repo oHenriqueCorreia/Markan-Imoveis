@@ -5,7 +5,7 @@
    ===================================================================== */
 export default {
   // Endereço público do site, terminando sem barra. Usado em canonical, sitemap e Open Graph.
-  BASE_URL: 'https://site-markan-imoveis.vercel.app',
+  BASE_URL: 'https://markan-imoveis.vercel.app',
 
   // Google Tag Manager (ex.: "GTM-XXXXXXX"). Se preenchido, o GTM assume o GA4 e o Google Ads
   // e o site só envia eventos para o dataLayer. Configure as tags no próprio GTM.
