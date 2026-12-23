@@ -25,6 +25,9 @@ const P = {
   balanca: '<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6a2.5 2.5 0 0 0 5 0L5 7ZM19 7l-2.5 6a2.5 2.5 0 0 0 5 0L19 7Z"/>',
   instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>',
   facebook: '<path d="M14.5 21v-7.5H17l.5-3h-3V8.6c0-.9.3-1.6 1.6-1.6h1.5V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.4H9v3h2.5V21"/>',
+  casa: '<path d="M4 11 12 4.5 20 11M6 9.5V19.5h12V9.5M10 19.5v-5.5h4v5.5"/>',
+  calendario: '<rect x="4" y="5.5" width="16" height="14" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8.5 14.5l2.3 2.2 4.7-4.4"/>',
+  etiqueta: '<path d="M12.5 4H20v7.5L11.5 20 4 12.5 12.5 4Z"/><circle cx="16" cy="8" r="1.2"/>',
   estrela: '<path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.6-5 2.6.9-5.6-4-4 5.6-.8L12 3.8Z"/>'
 };
 

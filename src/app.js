@@ -11,61 +11,21 @@
   function guardar(chave, valor) { try { valor == null ? localStorage.removeItem(chave) : localStorage.setItem(chave, valor); } catch (e) {} }
   function ler(chave) { try { return localStorage.getItem(chave); } catch (e) { return null; } }
 
-  /* ================= animações de entrada ================= */
+  /* ================= entrada ao rolar ================= */
   // Sem JavaScript ou com "reduzir movimento", nada fica escondido: a classe .anima só entra aqui.
   if (!reduzido && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('anima');
-    var dividir = function (el) {
-      var palavras = el.textContent.trim().split(/\s+/);
-      el.textContent = '';
-      palavras.forEach(function (p, i) {
-        var mascara = document.createElement('span'), palavra = document.createElement('span');
-        mascara.className = 'pl';
-        palavra.textContent = p;
-        palavra.style.setProperty('--p', i);
-        mascara.appendChild(palavra);
-        el.appendChild(mascara);
-        if (i < palavras.length - 1) el.appendChild(document.createTextNode(' '));
-      });
-      el.classList.add('tt');
-    };
-    var titulos = $$('.secao-cabeca h2, .dif-cabeca h2, .faq-cabeca h2, .sobre-texto h2, .estilo-texto h2, .contato-texto h2, .hero h1');
-    titulos.forEach(dividir);
-    var itens = $$('.secao-cabeca > p, .secao-cabeca-linha .btn, .migalhas, .filtros, .cat, .imovel, .imovel-lead, .regiao, .dif-lista li, .passos-lista li, .faq-lista details, .buscas-cidade, .destaques-apoio, .sobre-texto p, .sobre-acoes, .contato-texto > p, .contato-canais li, .contato-form, .estilo-texto p, .estilo-texto .btn, .confianca-lista li, .vazio, .faq-cabeca p, .faq-cabeca .btn, .dif-cabeca .btn');
-    itens.forEach(function (el) {
-      var irmaos = Array.prototype.indexOf.call(el.parentNode.children, el);
-      el.setAttribute('data-rv', '');
-      el.style.setProperty('--i', irmaos % 4);
-    });
-    var fotos = $$('.sobre-foto, .regiao-foto');
-    fotos.forEach(function (el) { el.classList.add('revela'); });
     var revelar = new IntersectionObserver(function (lista) {
       lista.forEach(function (it) {
         if (!it.isIntersecting) return;
         it.target.classList.add('visivel');
         revelar.unobserve(it.target);
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-    titulos.concat(itens, fotos).forEach(function (el) { if (!el.closest('.hero')) revelar.observe(el); });
-    // Título do topo entra logo no carregamento
-    var h1 = $('.hero h1');
-    if (h1) requestAnimationFrame(function () { setTimeout(function () { h1.classList.add('visivel'); }, 60); });
-    // Contador na faixa de confiança ("41 imóveis à venda")
-    $$('.confianca-lista strong').forEach(function (s) {
-      var m = s.textContent.match(/^(\d+)(.*)$/);
-      if (!m) return;
-      var alvo = +m[1], resto = m[2];
-      s.textContent = '0' + resto;
-      new IntersectionObserver(function (l, o) {
-        if (!l[0].isIntersecting) return;
-        o.disconnect();
-        var t0 = performance.now();
-        (function passo(t) {
-          var p = Math.min(1, (t - t0) / 1300), e = 1 - Math.pow(1 - p, 3);
-          s.textContent = Math.round(alvo * e) + resto;
-          if (p < 1) requestAnimationFrame(passo);
-        })(t0);
-      }).observe(s);
+    }, { threshold: 0.12 });
+    $$('.oferta, .faixa-linha > *, .secao-cabeca, .carrossel-cabeca, .carrossel-trilho, .carrossel-base, .painel, .sobre-texto, .faq-cabeca, .faq-lista details, .contato-texto, .contato-form form, .rodape-topo, .rodape-links nav').forEach(function (el) {
+      el.setAttribute('data-rv', '');
+      el.style.setProperty('--i', Math.min(3, Array.prototype.indexOf.call(el.parentNode.children, el)));
+      revelar.observe(el);
     });
   }
 
@@ -154,73 +114,28 @@
     if (ev === 'whatsapp_click') conversaoAds(CFG.adsWhats);
   });
 
-  /* ================= cabeçalho e menu ================= */
+  /* ================= cabeçalho ================= */
   var topo = $('[data-topo]');
   function rolar() { if (topo) topo.classList.toggle('solido', window.scrollY > 24); }
   rolar();
   window.addEventListener('scroll', rolar, { passive: true });
 
-  var menu = $('[data-menu]'), botaoMenu = $('[data-menu-abrir]');
-  function abrirMenu() {
-    menu.hidden = false;
-    menu.classList.add('abrindo');
-    botaoMenu.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-    atualizarFlutuante();
-    var l = $('a', menu); if (l) l.focus();
-  }
-  function fecharMenu(devolverFoco) {
-    if (menu.hidden) return;
-    menu.hidden = true;
-    menu.classList.remove('abrindo');
-    botaoMenu.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-    atualizarFlutuante();
-    if (devolverFoco) botaoMenu.focus();
-  }
-  if (menu && botaoMenu) {
-    botaoMenu.addEventListener('click', abrirMenu);
-    $('[data-menu-fechar]', menu).addEventListener('click', function () { fecharMenu(true); });
-    $$('[data-menu-link]', menu).forEach(function (a) { a.addEventListener('click', function () { fecharMenu(false); }); });
-    menu.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') fecharMenu(true);
-      if (e.key !== 'Tab') return;
-      var f = $$('a, button', menu).filter(function (x) { return x.offsetParent !== null; });
-      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
-      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
-    });
-    window.matchMedia('(min-width: 1024px)').addEventListener('change', function (m) { if (m.matches) fecharMenu(false); });
-  }
-
-  /* ================= WhatsApp flutuante: some onde atrapalharia ================= */
+  /* ================= WhatsApp fixo ================= */
+  // Fica em todas as páginas; só sai da frente enquanto a pessoa digita no celular
+  // e sobe quando o aviso de cookies está aberto.
   var flutuante = $('[data-whats-flutuante]');
-  var areasVisiveis = new Set();
   var digitando = false;
-  var barra = $('[data-barra-celular]');
   function atualizarFlutuante() {
-    var menuAberto = menu && !menu.hidden;
-    if (flutuante) {
-      var ocultar = areasVisiveis.size > 0 || (banner && !banner.hidden) || menuAberto || (digitando && window.innerWidth < 1024);
-      flutuante.classList.toggle('oculto', !!ocultar);
-      if (ocultar) flutuante.setAttribute('tabindex', '-1'); else flutuante.removeAttribute('tabindex');
-    }
-    // Barra do celular: some só onde atrapalharia (formulário à vista, teclado aberto, menu aberto)
-    if (barra) {
-      var formVisivel = Array.from(areasVisiveis).some(function (el) { return el.id === 'contato' || el.classList.contains('hero-form'); });
-      var esconder = formVisivel || menuAberto || digitando;
-      barra.classList.toggle('oculto', !!esconder);
-      $$('a', barra).forEach(function (a) { if (esconder) a.setAttribute('tabindex', '-1'); else a.removeAttribute('tabindex'); });
-    }
+    if (!flutuante) return;
+    flutuante.classList.toggle('oculto', digitando && window.innerWidth < 1024);
+    var aviso = banner && !banner.hidden && window.innerWidth < 1024 ? banner.offsetHeight + 12 : 0;
+    flutuante.style.setProperty('--sobe', aviso + 'px');
   }
-  if ((flutuante || barra) && 'IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (itens) {
-      itens.forEach(function (it) { it.isIntersecting ? areasVisiveis.add(it.target) : areasVisiveis.delete(it.target); });
-      atualizarFlutuante();
-    }, { rootMargin: '0px 0px -10% 0px' });
-    $$('#contato, .rodape, .hero-form').forEach(function (el) { io.observe(el); });
-  }
-  document.addEventListener('focusin', function (e) { if (e.target.matches('input, select, textarea')) { digitando = true; atualizarFlutuante(); } });
-  document.addEventListener('focusout', function (e) { if (e.target.matches('input, select, textarea')) { digitando = false; atualizarFlutuante(); } });
+  var CAMPOS = 'input:not([type="radio"]):not([type="checkbox"]), select, textarea';
+  document.addEventListener('focusin', function (e) { if (e.target.matches(CAMPOS)) { digitando = true; atualizarFlutuante(); } });
+  document.addEventListener('focusout', function (e) { if (e.target.matches(CAMPOS)) { digitando = false; atualizarFlutuante(); } });
+  window.addEventListener('resize', atualizarFlutuante, { passive: true });
+  atualizarFlutuante();
 
   /* ================= vídeos de fundo ================= */
   var economia = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
@@ -238,65 +153,161 @@
           } else if (!v.paused) v.pause();
         });
       }, { rootMargin: '200px 0px' });
-      obs.observe(v);
+      // Só depois da página pronta, para não disputar a internet com o texto e as fotos
+      function comecar() { setTimeout(function () { obs.observe(v); }, 600); }
+      if (document.readyState === 'complete') comecar(); else window.addEventListener('load', comecar);
       if (controle) controle.addEventListener('click', function () {
         pausadoPeloUsuario = !v.paused;
         if (v.paused) v.play(); else v.pause();
-        controle.innerHTML = (v.paused ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg><span class="sr">Tocar vídeo</span>'
-          : '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="sr">Pausar vídeo</span>');
+        controle.innerHTML = (v.paused ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg><span class="sr">Tocar vídeo e textos</span>'
+          : '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="sr">Pausar vídeo e textos</span>');
       });
     });
   }
 
-  /* ================= carrossel de fotos ================= */
-  $$('[data-carrossel]').forEach(function (k) {
-    var trilho = $('[data-carrossel-trilho]', k);
-    var slides = $$('.slide', trilho);
-    var contador = $('[data-carrossel-contador]', k);
-    var pausa = $('[data-carrossel-pausa]', k);
-    if (!trilho || slides.length < 2) return;
-    var atual = 0, timer = null, visivel = false, sobre = false, parado = reduzido;
-    function indiceAtual() {
-      var x = trilho.scrollLeft, melhor = 0, d = Infinity;
-      if (x >= trilho.scrollWidth - trilho.clientWidth - 4) return slides.length - 1; // fim da faixa
-      slides.forEach(function (s, i) { var dd = Math.abs(s.offsetLeft - slides[0].offsetLeft - x); if (dd < d) { d = dd; melhor = i; } });
-      return melhor;
+  /* ================= mapa: carrega ao se aproximar ================= */
+  $$('iframe[data-mapa]').forEach(function (f) {
+    function por() { f.src = f.getAttribute('data-mapa'); }
+    if (!('IntersectionObserver' in window)) { por(); return; }
+    var o = new IntersectionObserver(function (it) { if (it[0].isIntersecting) { o.disconnect(); por(); } }, { rootMargin: '500px 0px' });
+    o.observe(f);
+  });
+
+  /* ================= título que troca de frase ================= */
+  // O HTML já traz a 1ª frase; as outras entram aqui, escondidas do leitor de tela.
+  var titulo = $('[data-frases]');
+  if (titulo && !reduzido) {
+    var frases = JSON.parse(titulo.getAttribute('data-frases'));
+    titulo.classList.add('troca');
+    titulo.innerHTML = frases.map(function (f, i) {
+      return '<span class="frase' + (i ? '' : ' ativa primeira') + '"' + (i ? ' aria-hidden="true"' : '') + '>' + f.split(' ').map(function (p, n) {
+        return '<span class="palavra" style="--n:' + n + '">' + esc(p) + '</span>';
+      }).join(' ') + '</span>';
+    }).join('');
+    var itens = $$('.frase', titulo), vez = 0, heroVisivel = true, tituloParado = false;
+    var pausaHero = $('[data-video-controle]');
+    setInterval(function () {
+      if (tituloParado || !heroVisivel || document.hidden) return;
+      itens.forEach(function (x) { x.classList.remove('saindo', 'primeira'); });
+      itens[vez].classList.remove('ativa');
+      itens[vez].classList.add('saindo');
+      vez = (vez + 1) % itens.length;
+      itens[vez].classList.add('ativa');
+    }, 4200);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { heroVisivel = e[0].isIntersecting; }).observe(titulo);
+    if (pausaHero) {
+      pausaHero.hidden = false;
+      pausaHero.addEventListener('click', function () {
+        var v = $('[data-video]');
+        tituloParado = v && v.src ? v.paused : !tituloParado;
+      });
     }
-    function ir(i) {
-      atual = (i + slides.length) % slides.length;
-      if (contador) contador.textContent = (atual + 1) + ' / ' + slides.length;
-      trilho.scrollTo({ left: slides[atual].offsetLeft - slides[0].offsetLeft, behavior: reduzido ? 'auto' : 'smooth' });
+  }
+
+  /* ================= carrossel em loop infinito ================= */
+  // Três cópias da fila: [cópia][original][cópia]. A posição anda sem parar e, ao passar de uma
+  // volta completa, volta uma fila inteira para trás; como as cópias são iguais, ninguém percebe.
+  $$('[data-carrossel]').forEach(function (k) {
+    var trilho = $('[data-carrossel-trilho]', k), fila = $('.carrossel-fila', trilho), pausa = $('[data-carrossel-pausa]', k);
+    var originais = Array.prototype.slice.call(fila.children);
+    if (originais.length < 2) return;
+    function copia(li) {
+      var c = li.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      $$('a', c).forEach(function (x) { x.setAttribute('tabindex', '-1'); });
+      return c;
+    }
+    var antes = document.createDocumentFragment(), depois = document.createDocumentFragment();
+    originais.forEach(function (li) { antes.appendChild(copia(li)); depois.appendChild(copia(li)); });
+    fila.insertBefore(antes, originais[0]);
+    fila.appendChild(depois);
+    k.classList.add('em-loop');
+
+    var volta = 0, passo = 0, pos = 0, falta = 0, livreAte = 0, tocando = false, antesDe = 0, quadro = 0;
+    var visivel = false, mouse = false, foco = false, parado = reduzido;
+    function margem() { return $('.carrossel-cabeca', k).getBoundingClientRect().left; }
+    function medir() {
+      var nova = originais[0].offsetLeft - fila.children[0].offsetLeft;
+      if (!nova || nova === volta) return;
+      pos = volta ? pos / volta * nova : nova - margem();
+      volta = nova;
+      passo = originais[1].offsetLeft - originais[0].offsetLeft;
+      pintar();
+    }
+    function ajustar() { while (pos >= volta * 1.5) pos -= volta; while (pos < volta * .5) pos += volta; }
+    // Parte inteira no scroll nativo, fração no transform: movimento liso em qualquer tela
+    function pintar() {
+      var i = Math.floor(pos);
+      trilho.scrollLeft = i;
+      fila.style.transform = 'translate3d(' + (i - pos).toFixed(2) + 'px,0,0)';
+    }
+    function andar(t) {
+      quadro = requestAnimationFrame(andar);
+      var dt = Math.min(50, t - (antesDe || t)); antesDe = t;
+      if (tocando || t < livreAte) { pos = trilho.scrollLeft; return; }
+      if (Math.abs(falta) > .5) {
+        var d = falta * (1 - Math.exp(-dt / 110)); falta -= d; pos += d;
+      } else {
+        if (falta) { pos += falta; falta = 0; }
+        if (parado || mouse || foco || (ficha && ficha.open)) {
+          var ant = pos; ajustar(); pos = Math.round(pos); if (ant !== pos) pintar();
+          return;
+        }
+        pos += dt * .042;
+      }
+      ajustar(); pintar();
+    }
+    function ligar() {
+      var deve = visivel && !document.hidden;
+      if (deve && !quadro) { antesDe = 0; quadro = requestAnimationFrame(andar); }
+      if (!deve && quadro) { cancelAnimationFrame(quadro); quadro = 0; }
+    }
+    function mover(n) {
+      livreAte = 0;
+      if (Math.abs(falta) < .5) pos = Math.max(pos, trilho.scrollLeft);
+      var alvo = volta - margem();
+      // encaixa o próximo card na margem esquerda da página
+      var rel = (pos + falta - alvo) / passo;
+      var destino = n > 0 ? Math.floor(rel + .02) + 1 : Math.ceil(rel - .02) - 1;
+      falta = alvo + destino * passo - pos;
+      if (reduzido) { pos += falta; falta = 0; ajustar(); pintar(); }
     }
     function rotulo() {
-      pausa.setAttribute('aria-pressed', parado ? 'true' : 'false');
       pausa.innerHTML = parado
-        ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg><span class="sr">Retomar troca automática</span>'
-        : '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="sr">Pausar troca automática</span>';
+        ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg><span class="sr">Retomar movimento</span>'
+        : '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="sr">Pausar movimento</span>';
     }
-    function agendar() {
-      clearInterval(timer); timer = null;
-      if (!parado && visivel && !sobre && !document.hidden) timer = setInterval(function () { ir(atual + 1); }, 5000);
-    }
-    var t;
-    trilho.addEventListener('scroll', function () {
-      clearTimeout(t);
-      t = setTimeout(function () { atual = indiceAtual(); if (contador) contador.textContent = (atual + 1) + ' / ' + slides.length; }, 80);
-    }, { passive: true });
-    $('[data-carrossel-ant]', k).addEventListener('click', function () { ir(atual - 1); agendar(); });
-    $('[data-carrossel-prox]', k).addEventListener('click', function () { ir(atual + 1); agendar(); });
+    function mao(ms) { falta = 0; fila.style.transform = ''; livreAte = performance.now() + ms; }
+    trilho.addEventListener('touchstart', function () { pos = trilho.scrollLeft; ajustar(); trilho.scrollLeft = pos; tocando = true; mao(0); }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (ev) { trilho.addEventListener(ev, function () { tocando = false; mao(1400); }, { passive: true }); });
+    trilho.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) mao(900); }, { passive: true });
+    // Enquanto a inércia do dedo ainda corre, espera ela acabar
+    trilho.addEventListener('scroll', function () { var agora = performance.now(); if (agora < livreAte) livreAte = Math.max(livreAte, agora + 700); }, { passive: true });
+    trilho.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') mouse = true; });
+    trilho.addEventListener('pointerleave', function () { mouse = false; });
+    trilho.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) { foco = true; falta = 0; requestAnimationFrame(function () { pos = trilho.scrollLeft; }); } });
+    trilho.addEventListener('focusout', function () { foco = false; });
     trilho.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { e.preventDefault(); ir(atual + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); ir(atual - 1); }
+      if (e.target !== trilho) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); mover(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); mover(-1); }
     });
-    pausa.addEventListener('click', function () { parado = !parado; rotulo(); agendar(); });
-    k.addEventListener('pointerenter', function () { sobre = true; agendar(); });
-    k.addEventListener('pointerleave', function () { sobre = false; agendar(); });
-    k.addEventListener('focusin', function () { sobre = true; agendar(); });
-    k.addEventListener('focusout', function () { sobre = false; agendar(); });
-    trilho.addEventListener('touchstart', function () { parado = true; rotulo(); agendar(); }, { passive: true });
-    document.addEventListener('visibilitychange', agendar);
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (it) { visivel = it[0].isIntersecting; agendar(); }, { threshold: .35 }).observe(k);
-    rotulo();
+    $('[data-carrossel-ant]', k).addEventListener('click', function () { mover(-1); });
+    $('[data-carrossel-prox]', k).addEventListener('click', function () { mover(1); });
+    pausa.addEventListener('click', function () { parado = !parado; rotulo(); });
+    document.addEventListener('visibilitychange', ligar);
+    window.addEventListener('resize', medir, { passive: true });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (it) { visivel = it[0].isIntersecting; ligar(); }).observe(trilho);
+      // Carrega as fotos da fila inteira um pouco antes, para nenhum card entrar em branco
+      var perto = new IntersectionObserver(function (it) {
+        if (!it[0].isIntersecting) return;
+        perto.disconnect();
+        $$('img', fila).forEach(function (i) { i.loading = 'eager'; });
+      }, { rootMargin: '700px 0px' });
+      perto.observe(trilho);
+    }
+    rotulo(); medir();
   });
 
   /* ================= formulários de lead ================= */
@@ -488,6 +499,7 @@
     $('[data-ficha-carac]', ficha).innerHTML = im.caracteristicas.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     $('[data-ficha-codigo]', ficha).textContent = im.codigo ? 'Código do imóvel: ' + im.codigo : '';
     $('[data-ficha-url]', ficha).href = im.url;
+    $('[data-ficha-url]', ficha).hidden = !!im.semValor;
     var w = $('[data-ficha-whats]', ficha);
     w.href = linkWhats('Olá! Vi no site da Markan Imóveis o imóvel "' + im.titulo + '" (' + im.local + (im.codigo ? ', código ' + im.codigo : '') + ') e gostaria de mais informações.');
     w.setAttribute('data-imovel', im.id);

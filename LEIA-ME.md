@@ -8,7 +8,7 @@ Site estático (HTML/CSS/JS puros) gerado por um script Node sem dependências. 
 |---|---|
 | Atualizar imóveis a partir do site oficial | `node ferramentas/importar-imoveis.mjs` |
 | Gerar as fotos WebP | `node ferramentas/imagens.mjs` |
-| Montar os vídeos de fundo (topo e estilo de vida) | `node ferramentas/videos.mjs` |
+| Montar o vídeo do topo (computador e celular) | `node ferramentas/videos.mjs` |
 | Gerar o site | `node ferramentas/build.mjs` |
 | Ver no navegador | `node ferramentas/servidor.mjs` → http://localhost:8080 (`PORT=8093` muda a porta) |
 
@@ -16,26 +16,36 @@ Fluxo para atualizar os imóveis: importar → imagens → build → publicar. O
 
 ## Página inicial (enxuta, foco em terrenos)
 
-Ordem: topo com "Terrenos no litoral a partir de {min}" → faixa de confiança → 4 chamadas de venda → 6 terrenos em destaque → carrossel de fotos → 3 casas → sobre + mapa da sede → perguntas → formulário.
+Visual: topo em vídeo, seções claras, fonte única (Manrope), azul-mar `#0B4A6F` como cor de ação, dourado só no logo. Variáveis no topo de `src/estilo.css`. Logo para fundo claro: `public/img/marca/logo-markan-escuro-*.webp`.
+
+Ordem: topo em vídeo com título que troca de frase → 4 cards de chamadas → terrenos e casas em destaque (carrossel) → faixa dourada de contato → regiões (3 painéis) → sede com mapa → perguntas → formulário (só um, no fim) → rodapé.
+
+Cores: azul-mar = navegar e ver; dourado (`--ouro`, tirado do logo) = falar com a Markan (WhatsApp, visita, formulário).
+
+- **Título do topo**: frases em `hero.titulos` de `config/conteudo.js`, trocam a cada 4,2 s. A 1ª é a que o Google lê. O botão de pausa do vídeo também para o título; com "reduzir movimento" fica só a 1ª.
 
 - **Números das chamadas** (`{min}`, `{entrada}`, `{nTerrenos}`, `{nTerrenosMar}`, `{nParcelados}`, `{nCasas}`): calculados dos anúncios a cada build. Nada fixo: se o terreno mais barato for vendido, o valor do título muda sozinho. A entrada é lida do texto do anúncio ("Entrada: R$ ...").
-- **Terrenos em destaque**: escolhidos sozinhos (2 mais em conta, 2 parcelados com menor entrada, 2 mais perto do mar).
-- **Carrossel**: fotos em `carrossel.slides` de `config/conteudo.js` (imagem, legenda e para onde leva). Troca a cada 5 s, para ao passar o mouse/focar, tem botão de pausa e não anda sozinho com "reduzir movimento".
-- **Casas**: IDs em `casasSecao.ids`.
+- **Cabeçalho**: só o logotipo e o botão "Falar com corretor" (WhatsApp). Os links para as outras páginas ficam no rodapé e nos cards.
+- **WhatsApp fixo**: ícone verde no canto, em todas as páginas. Sai da frente só enquanto a pessoa digita no celular.
+- **Carrossel**: anda sozinho em loop infinito (o script põe uma cópia da fila antes e outra depois). Para com o mouse em cima, com a ficha aberta, com foco do teclado e no botão de pausa; no celular dá para arrastar e ele volta a andar.
+- **Velocidade**: vídeo do topo começa depois da página carregada; mapa do Google só carrega ao se aproximar.
+- **Destaques**: escolhidos a dedo em `destaques.ids` (as fotos mais bonitas, casas e terrenos alternados). Sem valor no card nem na ficha aberta pela página inicial; as páginas de lista continuam mostrando o valor. Se um for vendido, sai sozinho e o build avisa.
+- **Medidas**: o site oficial perde a vírgula de alguns lotes (12,5 × 25 m chega como 3125 m²); `corrigirMedidas` em `ferramentas/build.mjs` conserta.
+- **Regiões**: fotos e textos em `regioes` de `config/conteudo.js` (`painel` = foto só da página inicial, `foco` = parte da foto que aparece). No computador o painel abre ao passar o mouse.
 
 ## Onde editar
 
 - **`config/empresa.js`**: WhatsApp (um número só para o site inteiro), mensagem inicial, telefone, e-mail, endereço, CRECI, redes, horário e link do Perfil da Empresa no Google. Campo vazio some do site.
 - **`config/integracoes.js`**: endereço do site (`BASE_URL`), GTM, GA4, Google Ads e `LEAD_ENDPOINT` (CRM).
-- **`config/conteudo.js`**: textos, imóveis em destaque (IDs), títulos curtos, categorias, regiões (`ativo: false` esconde) e páginas de campanha.
+- **`config/conteudo.js`**: textos, títulos curtos, cards de chamada, regiões (`ativo: false` esconde) e páginas de campanha.
 - **`dados/depoimentos.json`**: só avaliações reais/autorizadas. Lista vazia esconde a seção.
 - **Visual**: `src/estilo.css`. **HTML**: `src/componentes.mjs`. **Comportamento**: `src/app.js`.
 
-Imóveis: vêm de `dados/imoveis.json`, importado de markanimoveis.com.br (título, valor, quartos, banheiros, vagas, áreas, bairro, distância do mar quando o anúncio informa, fotos). Imóvel vendido some na próxima importação. Se um ID de destaque sumir, o build avisa.
+Imóveis: vêm de `dados/imoveis.json`, importado de markanimoveis.com.br (título, valor, quartos, banheiros, vagas, áreas, bairro, distância do mar quando o anúncio informa, fotos). Imóvel vendido some na próxima importação.
 
 ## Vídeos
 
-Os dois vídeos de fundo são montagens de trechos de bancos gratuitos com licença comercial (Pexels e Coverr), listados em `fontes/videos/CREDITOS.md`. Não são da região, por isso o site não diz onde foram filmados. Quando a Markan mandar filmagem própria de drone, salve o trecho em `fontes/videos/`, ajuste a lista em `ferramentas/videos.mjs` e rode `videos`, `imagens` e `build`.
+O vídeo do topo (`public/video/orla-gaivota*.mp4`) é montado com imagens de drone da própria Markan, tiradas dos vídeos originais em `D:/MEU SERVIDOR/FERRAMENTAS IA/Tratamentos de Audio/01 - Originais`. Para trocar as cenas, ajuste a lista em `ferramentas/videos.mjs` e rode `videos`, `imagens` e `build`. Os vídeos antigos de banco (`topo-litoral*`, `estilo-de-vida*`, créditos em `fontes/videos/CREDITOS.md`) não são mais usados.
 
 ## Páginas
 

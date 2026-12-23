@@ -63,6 +63,35 @@
     "h": 900
    }
   ],
+  "orla-gaivota-m-poster": [
+   {
+    "arquivo": "img/litoral/orla-gaivota-m-poster-640.webp",
+    "w": 640,
+    "h": 744
+   },
+   {
+    "arquivo": "img/litoral/orla-gaivota-m-poster-720.webp",
+    "w": 720,
+    "h": 838
+   }
+  ],
+  "orla-gaivota-poster": [
+   {
+    "arquivo": "img/litoral/orla-gaivota-poster-640.webp",
+    "w": 640,
+    "h": 360
+   },
+   {
+    "arquivo": "img/litoral/orla-gaivota-poster-1280.webp",
+    "w": 1280,
+    "h": 720
+   },
+   {
+    "arquivo": "img/litoral/orla-gaivota-poster-1600.webp",
+    "w": 1600,
+    "h": 900
+   }
+  ],
   "sede-markan-imoveis": [
    {
     "arquivo": "img/litoral/sede-markan-imoveis-640.webp",
