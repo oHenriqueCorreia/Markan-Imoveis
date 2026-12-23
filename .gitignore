@@ -1,0 +1,12 @@
+# Fotos originais pesadas: baixe de novo com  node ferramentas/importar-imoveis.mjs
+fontes/imoveis/
+# Trechos de vídeo pesados (links para baixar de novo em fontes/videos/CREDITOS.md)
+fontes/videos/*.mp4
+# Gerado pelo build (a Vercel roda node ferramentas/build.mjs)
+site/
+node_modules/
+.vercel
+.env*
+Thumbs.db
+desktop.ini
+.DS_Store

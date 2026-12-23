@@ -1,0 +1,13 @@
+{
+  "name": "site-markan-imoveis",
+  "private": true,
+  "type": "module",
+  "description": "Landing page Markan Imóveis (gerador estático, sem dependências)",
+  "scripts": {
+    "importar": "node ferramentas/importar-imoveis.mjs",
+    "imagens": "node ferramentas/imagens.mjs",
+    "build": "node ferramentas/build.mjs",
+    "previa": "node ferramentas/servidor.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
