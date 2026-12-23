@@ -100,7 +100,7 @@ export function criarComponentes({ empresa: E, integracoes: I, conteudo: T, imag
   /* ---------- cabeçalho ---------- */
   function cabecalho({ inicio = false } = {}) {
     const h = inicio ? '' : '/';
-    const itens = [['Início', `${h}#inicio`], ['Imóveis', inicio ? '#imoveis' : '/imoveis-no-litoral/'], ['Regiões', `${h}#regioes`], ['Sobre nós', `${h}#sobre`], ['Contato', '#contato']];
+    const itens = [['Terrenos', inicio ? '#terrenos' : '/terrenos/'], ['Casas', inicio ? '#casas' : '/casas/'], ['O litoral', `${h}#litoral`], ['Sobre nós', `${h}#sobre`], ['Contato', '#contato']];
     return `<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo" data-topo>
   <div class="topo-barra">
@@ -155,7 +155,7 @@ export function criarComponentes({ empresa: E, integracoes: I, conteudo: T, imag
   }
 
   /* ---------- hero ---------- */
-  function hero({ h1, sub, fotoRef, alt, video = false, legenda = '', botao = T.hero.botao, destino = '#imoveis', formTipo = '', formCidade = '', curto = false }) {
+  function hero({ h1, sub, fotoRef, alt, video = false, legenda = '', botao = T.hero.botao, destino = T.hero.destino ?? '#imoveis', formTipo = '', formCidade = '', curto = false }) {
     const midia = video
       ? `${img(fotoRef, { alt, sizes: '100vw', prioridade: true, classe: 'hero-img' })}
       <video class="hero-video" muted loop playsinline preload="none" aria-hidden="true" data-video data-src="/video/topo-litoral.mp4" data-src-m="/video/topo-litoral-m.mp4"></video>`
@@ -185,11 +185,11 @@ export function criarComponentes({ empresa: E, integracoes: I, conteudo: T, imag
   }
 
   /* ---------- faixa de confiança (só fatos confirmados) ---------- */
-  function confianca(totalImoveis) {
+  function confianca() {
     const itens = [
       ['pin', `Sede na ${E.endereco.rua}`, E.endereco.cidade, E.endereco.mapa],
       ['documento', E.creci, 'Imobiliária registrada'],
-      ['area', `${totalImoveis} imóveis à venda`, 'Com fotos, medidas e valores', '/imoveis-no-litoral/'],
+      ['area', 'Diversos imóveis à venda', 'Com fotos, medidas e valores', '/imoveis-no-litoral/'],
       ['whatsapp', 'Atendimento pelo WhatsApp', E.whatsappTexto, linkWhats()]
     ];
     return `<section class="confianca" aria-label="Sobre o atendimento da Markan">
@@ -413,18 +413,75 @@ export function criarComponentes({ empresa: E, integracoes: I, conteudo: T, imag
   /* ---------- sobre ---------- */
   function sobre() {
     const S = T.sobre;
+    const { lat, lng } = E.endereco;
     return `<section class="secao sobre" id="sobre" aria-labelledby="sobre-titulo">
   <div class="container sobre-grade">
-    <figure class="sobre-foto">${img(S.foto, { alt: S.alt, sizes: '(min-width: 900px) 50vw, 100vw' })}<figcaption>${esc(S.legenda)}</figcaption></figure>
     <div class="sobre-texto">
       <h2 id="sobre-titulo">${esc(S.titulo)}</h2>
       ${S.paragrafos.map((p) => `<p>${esc(p)}</p>`).join('')}
+      <p class="sobre-endereco">${icone('pin')}<span><strong>${esc(E.endereco.rua)}</strong>${esc(E.endereco.cidade)}/${esc(E.endereco.uf)}</span></p>
       <div class="sobre-acoes">
-        <a class="btn btn-escuro" ${attrWhats('sobre')}>${icone('whatsapp')}${esc(S.botao)}</a>
-        <a class="link-sutil" href="${E.endereco.mapa}" target="_blank" rel="noopener">${icone('pin')}Ver a sede no mapa</a>
+        <a class="btn btn-ouro" ${attrWhats('sobre')}>${icone('whatsapp')}${esc(S.botao)}</a>
+        <a class="btn btn-contorno" href="${E.endereco.mapa}" target="_blank" rel="noopener" data-evento="mapa_click" data-posicao="sobre">${icone('pin')}Como chegar</a>
       </div>
     </div>
+    <div class="sobre-mapa">
+      <iframe src="https://maps.google.com/maps?q=${lat},${lng}&amp;z=16&amp;hl=pt-BR&amp;output=embed" title="Mapa da sede da Markan Imóveis, ${esc(E.endereco.rua)}, ${esc(E.endereco.cidade)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
   </div>
+</section>`;
+  }
+
+  /* ---------- chamadas de venda (iscas) ---------- */
+  function ofertas(O) {
+    return `<section class="secao ofertas" id="oportunidades" aria-labelledby="ofertas-titulo">
+  <div class="container">
+    <h2 class="sr" id="ofertas-titulo">${esc(O.titulo)}</h2>
+    <ul class="ofertas-lista" role="list">${O.itens.map((o, i) => {
+      const acao = o.whatsapp ? attrWhats(`oferta_${i + 1}`, o.whatsapp) : `href="${o.link}" data-evento="oferta_click" data-posicao="oferta_${i + 1}"`;
+      return `<li>
+        <h3>${esc(o.titulo)}</h3>
+        <p>${esc(o.texto)}</p>
+        <a class="btn ${i === 0 ? 'btn-ouro' : 'btn-contorno'} btn-pequeno" ${acao}>${o.whatsapp ? icone('whatsapp') : ''}${esc(o.botao)}</a>
+      </li>`;
+    }).join('')}</ul>
+  </div>
+</section>`;
+  }
+
+  /* ---------- vitrine: grupo curto de cards na página inicial ---------- */
+  function vitrine({ id, titulo: h2, texto, lista, botao, link, claro = false }) {
+    return `<section class="secao vitrine${claro ? ' vitrine-areia' : ''}" id="${id}" aria-labelledby="${id}-titulo">
+  <div class="container">
+    <div class="secao-cabeca secao-cabeca-linha">
+      <div><h2 id="${id}-titulo">${esc(h2)}</h2>${texto ? `<p>${esc(texto)}</p>` : ''}</div>
+      <a class="btn btn-contorno" href="${link}">${esc(botao)}</a>
+    </div>
+    <ul class="imoveis-grade" role="list">${lista.map((im) => cardImovel(im)).join('')}</ul>
+  </div>
+</section>`;
+  }
+
+  /* ---------- carrossel de fotos ---------- */
+  function carrossel(K, porId = {}) {
+    const slides = K.slides.filter((s) => { try { fontes(s.foto); return true; } catch { return false; } });
+    return `<section class="carrossel" id="litoral" aria-labelledby="litoral-titulo" aria-roledescription="carrossel" data-carrossel>
+  <div class="container carrossel-cabeca">
+    <div><h2 id="litoral-titulo">${esc(K.titulo)}</h2><p>${esc(K.texto)}</p></div>
+    <div class="carrossel-controles">
+      <button class="carrossel-btn" type="button" data-carrossel-pausa aria-pressed="false">${icone('pausar')}<span class="sr">Pausar troca automática</span></button>
+      <button class="carrossel-btn" type="button" data-carrossel-ant>${icone('anterior')}<span class="sr">Foto anterior</span></button>
+      <button class="carrossel-btn" type="button" data-carrossel-prox>${icone('proximo')}<span class="sr">Próxima foto</span></button>
+    </div>
+  </div>
+  <ul class="carrossel-trilho" role="list" tabindex="0" aria-label="Fotos do litoral e dos imóveis" data-carrossel-trilho>${slides.map((s, i) => {
+    const im = s.imovel && porId[s.imovel];
+    const href = im ? im.url : s.link;
+    const extra = im ? ` data-abrir-imovel="${im.id}"` : '';
+    const dentro = `${img(s.foto, { alt: s.alt, sizes: '(min-width: 900px) 64vw, 86vw' })}<span class="slide-legenda">${icone('pin')}${esc(s.legenda)}</span>`;
+    return `<li class="slide" aria-roledescription="slide" aria-label="${i + 1} de ${slides.length}">${href ? `<a href="${esc(href)}"${extra}>${dentro}</a>` : `<div>${dentro}</div>`}</li>`;
+  }).join('')}</ul>
+  <p class="container carrossel-contador" aria-live="polite" data-carrossel-contador>1 / ${slides.length}</p>
 </section>`;
   }
 
@@ -506,5 +563,5 @@ export function criarComponentes({ empresa: E, integracoes: I, conteudo: T, imag
   <div class="consentimento-acoes"><button class="btn btn-claro btn-pequeno" type="button" data-consentimento="nao">Recusar</button><button class="btn btn-ouro btn-pequeno" type="button" data-consentimento="sim">Aceitar</button></div>
 </div>` : '';
 
-  return { definirBuscas, migalhas, buscasRelacionadas, passos, faq, faqLD, barraCelular, img, maior, fontes, linkWhats, cabecalho, hero, confianca, formulario, categorias, cardImovel, dadosImoveis, dialogoImovel, destaques, listagem, estiloDeVida, regioes, diferenciais, sobre, depoimentos, contato, rodape, whatsFlutuante, consentimento, local };
+  return { ofertas, vitrine, carrossel, definirBuscas, migalhas, buscasRelacionadas, passos, faq, faqLD, barraCelular, img, maior, fontes, linkWhats, cabecalho, hero, confianca, formulario, categorias, cardImovel, dadosImoveis, dialogoImovel, destaques, listagem, estiloDeVida, regioes, diferenciais, sobre, depoimentos, contato, rodape, whatsFlutuante, consentimento, local };
 }

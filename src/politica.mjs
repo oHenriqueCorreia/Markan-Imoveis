@@ -26,7 +26,7 @@ export function politica({ empresa: E }) {
     <p>A base legal é o seu consentimento ao enviar o formulário e o procedimento preliminar a um possível contrato, a seu pedido. Não vendemos nem cedemos seus dados para outras empresas oferecerem produtos.</p>
 
     <h2>Com quem compartilhamos</h2>
-    <p>Com os serviços que usamos para operar o site e o atendimento: a ferramenta onde os contatos ficam guardados (CRM ou planilha), o WhatsApp e, se você aceitar os cookies, o Google (Analytics e Ads).</p>
+    <p>Com os serviços que usamos para operar o site e o atendimento: a ferramenta onde os contatos ficam guardados (CRM ou planilha), o WhatsApp e, se você aceitar os cookies, o Google (Analytics e Ads). O mapa da sede, na página inicial, é carregado do Google Maps quando você chega até ele.</p>
 
     <h2 id="cookies">Cookies</h2>
     <p>Na primeira visita, perguntamos se você aceita cookies de medição e de anúncios. Se recusar, o site continua funcionando normalmente e os parâmetros de campanha não ficam gravados no seu navegador. Você pode mudar a escolha a qualquer momento em “Preferências de cookies”, no rodapé.</p>

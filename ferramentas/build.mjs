@@ -24,7 +24,7 @@ const SAIDA = r('site');
 /* ---------------- imóveis: normalização (nada é inventado; 0 vira "não informado") ---------------- */
 const zeroNulo = (v) => (v ? v : null);
 function tituloAuto(im) {
-  let t = im.titulo.split(' | ')[0].replace(/[!]+$/g, '').replace(/\s+/g, ' ').trim();
+  let t = im.titulo.split(' | ')[0].replace(/[!.]+$/g, '').replace(/\s+/g, ' ').trim();
   const letras = t.replace(/[^A-Za-zÀ-ÿ]/g, '');
   if (letras && letras === letras.toUpperCase()) {
     const nomes = `${im.cidade} ${im.bairro ?? ''}`.split(/\s+/).filter((w) => w.length > 2);
@@ -63,11 +63,32 @@ const FILTROS = {
   apartamentos: (im) => im.grupo === 'Apartamentos',
   altoPadrao: (im) => im.tipo !== 'Terreno' && (/alto padr[aã]o/i.test(`${im.titulo} ${im.descricao}`) || (im.preco ?? 0) >= 750000),
   pertoDoMar: (im) => (im.distanciaMar != null && im.distanciaMar <= 300) || /\bav\.?\s*beira[- ]mar\b/i.test(im.titulo),
-  lancamentos: () => false
+  lancamentos: () => false,
+  parcelados: (im) => im.tipo === 'Terreno' && /parcel|entrada/i.test(im.descricao)
 };
 const contagem = Object.fromEntries(Object.entries(FILTROS).map(([k, f]) => [k, imoveis.filter(f).length]));
 const porCidade = imoveis.reduce((a, im) => ((a[im.cidade] = (a[im.cidade] || 0) + 1), a), {});
-const ordenar = (lista) => [...lista].sort((a, b) => (b.preco ?? 0) - (a.preco ?? 0));
+// Terrenos: do mais em conta ao mais caro (é o que a busca procura). Demais: do mais caro ao mais barato.
+const ordenar = (lista) => lista.length && lista.every((im) => im.tipo === 'Terreno')
+  ? [...lista].sort((a, b) => (a.preco ?? Infinity) - (b.preco ?? Infinity))
+  : [...lista].sort((a, b) => (b.preco ?? 0) - (a.preco ?? 0));
+
+/* ---------------- números das chamadas de venda (sempre calculados dos anúncios) ---------------- */
+// Entrada citada no texto do anúncio: "entrada de R$ 39.000,00" ou "R$34.000,00 entrada"
+function entradaDe(im) {
+  const m = im.descricao.match(/entrada\s*(?:de\s*|:\s*|m[ií]nima de\s*)?R\$\s?([\d.]+)|R\$\s?([\d.]+)(?:,\d{2})?\s*(?:de\s*)?entrada/i);
+  const v = m ? Number((m[1] || m[2]).replace(/\./g, '')) : null;
+  return v && v >= 5000 && (!im.preco || v < im.preco) ? v : null;
+}
+const terrenos = imoveis.filter(FILTROS.terrenos);
+const numeros = {
+  min: Math.min(...terrenos.map((t) => t.preco).filter(Boolean)),
+  entrada: Math.min(...terrenos.map(entradaDe).filter(Boolean)),
+  nTerrenos: terrenos.length,
+  nTerrenosMar: terrenos.filter((t) => t.distanciaMar && t.distanciaMar <= 500).length,
+  nParcelados: imoveis.filter(FILTROS.parcelados).length,
+  nCasas: contagem.casas
+};
 
 /* ---------------- buscas tipo x cidade (páginas para Google e anúncios) ----------------
    Só nasce página onde existe imóvel anunciado. Texto montado com os dados reais da lista. */
@@ -233,28 +254,40 @@ const listaLD = (lista, nome) => ({
 });
 
 /* ---------------- página inicial ---------------- */
-const destaques = conteudo.destaques.map((id) => imoveis.find((im) => im.id === id)).filter(Boolean);
-const faltando = conteudo.destaques.filter((id) => !imoveis.find((im) => im.id === id));
-if (faltando.length) console.warn(`Aviso: destaques não encontrados (vendidos ou removidos?): ${faltando.join(', ')}`);
+// Troca {min}, {entrada}, {nTerrenos}... pelos números reais dos anúncios
+const preencher = (t) => t.replace(/\{(\w+)\}/g, (m, k) => (k in numeros ? (['min', 'entrada'].includes(k) ? reais(numeros[k]) : String(numeros[k])) : m));
+const porId = Object.fromEntries(imoveis.map((im) => [im.id, im]));
+
+// Terrenos em destaque: 2 mais em conta, 2 parcelados com menor entrada, 2 mais perto do mar (sem repetir)
+const escolhidos = new Map();
+const pegar = (lista, n) => { for (const im of lista) { if (n <= 0) break; if (!escolhidos.has(im.id)) { escolhidos.set(im.id, im); n--; } } };
+const comPreco = terrenos.filter((t) => t.preco);
+pegar([...comPreco].sort((a, b) => a.preco - b.preco), 2);
+pegar(comPreco.filter(entradaDe).sort((a, b) => entradaDe(a) - entradaDe(b)), 2);
+pegar(comPreco.filter((t) => t.distanciaMar && t.distanciaMar <= 300).sort((a, b) => a.distanciaMar - b.distanciaMar), 2);
+pegar([...comPreco].sort((a, b) => a.preco - b.preco), 6 - escolhidos.size);
+const terrenosHome = [...escolhidos.values()];
+const casasHome = conteudo.casasSecao.ids.map((id) => porId[id]).filter(Boolean);
+const faltando = conteudo.casasSecao.ids.filter((id) => !porId[id]).concat(conteudo.carrossel.slides.filter((x) => x.imovel && !porId[x.imovel]).map((x) => x.imovel));
+if (faltando.length) console.warn(`Aviso: imóveis citados em conteudo.js não encontrados (vendidos?): ${faltando.join(', ')}`);
+const ofertas = { ...conteudo.ofertas, itens: conteudo.ofertas.itens.map((o) => ({ ...o, titulo: preencher(o.titulo), texto: preencher(o.texto) })) };
+const naHome = [...new Map([...terrenosHome, ...casasHome, ...conteudo.carrossel.slides.map((x) => porId[x.imovel]).filter(Boolean)].map((im) => [im.id, im])).values()];
 
 gravar('', pagina({
-  caminho: '/', inicio: true, titulo: conteudo.seo.titulo, descricao: conteudo.seo.descricao,
+  caminho: '/', inicio: true, titulo: preencher(conteudo.seo.titulo), descricao: preencher(conteudo.seo.descricao),
   precarregar: preloadImg('litoral:topo-litoral-poster'),
-  ld: [{ '@type': 'WebSite', '@id': `${BASE}/#site`, url: `${BASE}/`, name: empresa.nome, inLanguage: 'pt-BR', publisher: { '@id': `${BASE}/#empresa` } }, listaLD(destaques, conteudo.destaquesSecao.titulo), C.faqLD()],
+  ld: [{ '@type': 'WebSite', '@id': `${BASE}/#site`, url: `${BASE}/`, name: empresa.nome, inLanguage: 'pt-BR', publisher: { '@id': `${BASE}/#empresa` } }, listaLD(terrenosHome, conteudo.terrenosSecao.titulo), C.faqLD()],
   corpo: [
-    C.hero({ h1: conteudo.hero.titulo, sub: conteudo.hero.subtitulo, fotoRef: 'litoral:topo-litoral-poster', alt: 'Ondas do mar chegando à areia, vistas do alto', video: true }),
-    C.confianca(imoveis.length),
-    C.categorias(contagem),
-    C.destaques(destaques),
-    C.estiloDeVida(),
-    C.regioes(porCidade),
-    C.passos(),
-    C.diferenciais(),
+    C.hero({ h1: preencher(conteudo.hero.titulo), sub: preencher(conteudo.hero.subtitulo), fotoRef: 'litoral:topo-litoral-poster', alt: 'Ondas do mar chegando à areia, vistas do alto', video: true, formTipo: 'Terreno' }),
+    C.confianca(),
+    C.ofertas(ofertas),
+    C.vitrine({ id: 'terrenos', ...conteudo.terrenosSecao, lista: terrenosHome, link: '/terrenos/' }),
+    C.carrossel(conteudo.carrossel, porId),
+    C.vitrine({ id: 'casas', ...conteudo.casasSecao, lista: casasHome, link: '/casas/', claro: true }),
     C.sobre(),
-    C.depoimentos(depoimentos),
     C.faq(),
-    C.contato(),
-    C.dadosImoveis(destaques)
+    C.contato({ tipo: 'Terreno' }),
+    C.dadosImoveis(naHome)
   ].join('\n')
 }));
 
@@ -270,7 +303,6 @@ for (const [slug, P] of Object.entries(conteudo.paginas)) {
       C.hero({ h1: P.titulo, sub: P.sub, fotoRef: P.foto, alt: P.titulo, curto: true, botao: lista.length ? 'Ver imóveis' : 'Deixar meus dados', destino: lista.length ? '#imoveis' : '#contato', formTipo: P.tipoForm }),
       C.listagem({ lista, trilha: [['Início', '/'], [P.titulo, caminho]], intro: resumo(lista), cabeca: lista.length ? `${lista.length} ${lista.length === 1 ? 'opção disponível' : 'opções disponíveis'}` : 'Busca sob consulta', vazio: P.vazio ?? '', filtrosTipo: P.filtro === 'todos' }),
       C.buscasRelacionadas({ atual: caminho }),
-      C.diferenciais(),
       C.faq(),
       C.contato({ tipo: P.tipoForm }),
       C.dadosImoveis(lista)
@@ -294,7 +326,6 @@ for (const R of conteudo.regioes.filter((x) => x.ativo)) {
       C.hero({ h1: titulo, sub: R.texto, fotoRef: R.foto, alt: R.alt, curto: true, botao: lista.length ? 'Ver imóveis' : 'Deixar meus dados', destino: lista.length ? '#imoveis' : '#contato', formCidade: R.cidade }),
       C.listagem({ lista, trilha, intro: resumo(lista, { cidade: R.cidade }), contextoLead: `em ${R.cidade}`, cabeca: lista.length ? `${lista.length} ${lista.length === 1 ? 'opção' : 'opções'} em ${R.cidade}` : 'Busca sob consulta', vazio: `No momento não há imóveis anunciados em ${R.cidade}. Deixe seus dados e um corretor busca opções para você.`, filtrosCidade: false, filtrosTipo: true }),
       C.buscasRelacionadas({ atual: caminho }),
-      C.diferenciais(),
       C.faq(),
       C.regioes(porCidade, { excluir: R.slug }),
       C.contato({ cidade: R.cidade }),
@@ -320,7 +351,6 @@ for (const B of buscas) {
       C.hero({ h1: titulo, sub: `${lista.length === 1 ? `1 ${sing.toLowerCase()} anunciado` : `${lista.length} ${grupo.toLowerCase()} anunciados`} pela Markan, com fotos, medidas e valores. Um corretor responde pelo WhatsApp.`, fotoRef: foto, alt: `${lista[0].titulo}, ${cidade}`, curto: true, botao: 'Ver imóveis', destino: '#imoveis', formTipo: sing, formCidade: cidade }),
       C.listagem({ lista, trilha, intro: resumo(lista, { cidade }), contextoLead: `em ${cidade}`, cabeca: `${lista.length} ${lista.length === 1 ? 'opção' : 'opções'} em ${cidade}`, filtrosCidade: false }),
       C.buscasRelacionadas({ atual: B.url, titulo: 'Outras buscas' }),
-      C.diferenciais(),
       C.faq(),
       C.contato({ tipo: sing, cidade }),
       C.dadosImoveis(lista)

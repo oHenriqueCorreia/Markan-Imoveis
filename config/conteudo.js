@@ -4,15 +4,17 @@
    sem emojis, sem Lorem Ipsum. Depois de editar:  node ferramentas/build.mjs
    ===================================================================== */
 export default {
+  // {min} = menor valor de terreno anunciado; {entrada} = menor entrada citada nos anúncios (calculados no build)
   seo: {
-    titulo: 'Markan Imóveis | Casas e terrenos no litoral sul de SC',
-    descricao: 'Casas, terrenos e imóveis de alto padrão em Balneário Gaivota, Passo de Torres e Balneário Arroio do Silva. Fale com um corretor da Markan Imóveis.'
+    titulo: 'Terrenos em Balneário Gaivota a partir de {min} | Markan Imóveis',
+    descricao: 'Terrenos no litoral sul de SC a partir de {min}, com parcelamento direto e entrada baixa. Casas e apartamentos perto do mar em Balneário Gaivota.'
   },
 
   hero: {
-    titulo: 'Seu próximo endereço está no litoral.',
-    subtitulo: 'Encontre casas, apartamentos e terrenos selecionados para quem deseja morar, veranear ou investir no litoral de Santa Catarina.',
-    botao: 'Encontrar meu imóvel',
+    titulo: 'Terrenos no litoral a partir de {min}.',
+    subtitulo: 'Lotes em Balneário Gaivota e região, perto do mar, com parcelamento direto e entrada baixa. Também casas e apartamentos para aproveitar a praia.',
+    botao: 'Ver terrenos',
+    destino: '#terrenos',
     botaoSecundario: 'Falar com um especialista',
     formTitulo: 'Receba opções selecionadas',
     formTexto: 'Um corretor responde pelo WhatsApp.'
@@ -64,6 +66,48 @@ export default {
       { chave: 'lancamentos', nome: 'Lançamentos imobiliários', foto: 'litoral:mar-e-dunas-passo-de-torres', alt: 'Mar e dunas vistos do alto no litoral sul catarinense', whatsapp: 'Olá! Acessei o site da Markan Imóveis e gostaria de saber sobre lançamentos imobiliários no litoral.' },
       { chave: 'pertoDoMar', nome: 'Imóveis próximos ao mar', foto: 'imovel:760-4118', alt: 'Cabana em estilo A com piscina, a 50 metros do mar', pagina: '/imoveis-frente-mar/' }
     ]
+  },
+
+  // Chamadas de venda (pedido da Markan). {n} e {entrada} vêm dos anúncios no build.
+  ofertas: {
+    titulo: 'Oportunidades no litoral sul de SC',
+    itens: [
+      { titulo: 'Terrenos perto do mar', texto: '{nTerrenosMar} dos {nTerrenos} terrenos anunciados ficam a até 500 m da praia, segundo o anúncio. A partir de {min}.', link: '/terrenos/', botao: 'Ver terrenos' },
+      { titulo: 'Parcelamento direto, com entrada baixa', texto: 'Sem financiamento bancário. Entradas a partir de {entrada} em {nParcelados} terrenos parcelados.', link: '/terrenos-parcelados/', botao: 'Ver terrenos parcelados' },
+      { titulo: 'Oportunidades abaixo do mercado', texto: 'Imóveis com preço de oportunidade que nem sempre chegam ao site. Peça a lista ao corretor.', whatsapp: 'Olá! Acessei o site da Markan Imóveis e quero conhecer as oportunidades abaixo do valor de mercado.', botao: 'Pedir pelo WhatsApp' },
+      { titulo: 'Casas e apartamentos perto do mar', texto: 'Para quem quer desfrutar o melhor do litoral: {nCasas} casas e sobrados à venda.', link: '/casas/', botao: 'Ver casas' }
+    ]
+  },
+
+  terrenosSecao: {
+    titulo: 'Terrenos em destaque',
+    texto: 'Os mais em conta, os parcelados e os mais perto do mar. Valores e medidas do anúncio oficial.',
+    botao: 'Ver todos os terrenos'
+  },
+
+  // Carrossel da página inicial: as fotos mais bonitas do litoral e dos imóveis
+  carrossel: {
+    titulo: 'O litoral onde a Markan atua',
+    texto: 'Balneário Gaivota, Passo de Torres e Balneário Arroio do Silva, no extremo sul de Santa Catarina.',
+    // foto: imagem; legenda: texto curto; link: para onde leva (opcional)
+    slides: [
+      { foto: 'litoral:beira-mar-balneario-gaivota', alt: 'Avenida Beira Mar, calçadão e dunas de Balneário Gaivota, com o mar ao fundo', legenda: 'Beira-mar de Balneário Gaivota', link: '/regioes/balneario-gaivota/' },
+      { foto: 'imovel:760-4118', alt: 'Cabana em estilo A com piscina, a 50 metros do mar', legenda: 'Cabana a 50 m do mar, Balneário Gaivota', imovel: 760 },
+      { foto: 'imovel:222-1107', alt: 'Vista aérea de terrenos na Av. Beira Mar', legenda: 'Terrenos na Av. Beira Mar', imovel: 222 },
+      { foto: 'litoral:mar-e-dunas-passo-de-torres', alt: 'Mar e dunas vistos do alto no litoral sul catarinense', legenda: 'Mar e dunas do litoral sul', link: '/regioes/passo-de-torres/' },
+      { foto: 'imovel:762-4151', alt: 'Cozinha planejada integrada à sala de jantar em casa de alto padrão', legenda: 'Casa de alto padrão no centro de Gaivota', imovel: 762 },
+      { foto: 'imovel:764-4184', alt: 'Vista aérea de casas novas no bairro Bella Torres, em Passo de Torres', legenda: 'Bella Torres, Passo de Torres', link: '/regioes/passo-de-torres/' },
+      { foto: 'imovel:721-3919', alt: 'Casa contemporânea com fachada em concreto e madeira', legenda: 'Casa nova na Village Dunas', imovel: 721 },
+      { foto: 'imovel:275-2320', alt: 'Vista aérea de terreno em Balneário Arroio do Silva com o mar ao fundo', legenda: 'Terreno a 50 m do mar, Arroio do Silva', imovel: 275 },
+      { foto: 'litoral:mar-e-casas-passo-de-torres', alt: 'Vista aérea do litoral sul catarinense com casas e o mar ao fundo', legenda: 'Casas a poucas quadras da praia', link: '/imoveis-frente-mar/' }
+    ]
+  },
+
+  casasSecao: {
+    titulo: 'Casas para aproveitar o litoral',
+    texto: 'Para morar, veranear ou alugar na temporada.',
+    ids: [760, 757, 762],
+    botao: 'Ver todas as casas'
   },
 
   destaquesSecao: {
@@ -126,11 +170,9 @@ export default {
   faq: {
     titulo: 'Perguntas frequentes',
     itens: [
-      ['Dá para parcelar o terreno?', 'Sim, em parte dos lotes. Entrada, prazo e parcela mudam conforme o lote. Diga quanto quer investir e o corretor mostra as opções.'],
+      ['Dá para parcelar o terreno sem banco?', 'Sim, em parte dos lotes o parcelamento é direto, sem financiamento bancário. Entrada, prazo e parcela mudam conforme o lote. Diga quanto quer investir e o corretor mostra as opções.'],
       ['Dá para financiar a casa?', 'Depende do imóvel e da análise do banco. Diga qual casa interessou e o corretor informa as condições.'],
-      ['Por que o total a prazo é maior que o valor à vista?', 'Porque o parcelamento tem custo. Por isso mostramos os dois valores: você compara e escolhe.'],
       ['Moro em outra cidade. Como faço?', 'Você recebe fotos e localização pelo WhatsApp e agenda a visita para quando vier à praia.'],
-      ['Os valores do site estão atualizados?', 'São os valores do anúncio oficial da Markan. Antes de qualquer proposta, o corretor confirma valor e disponibilidade.'],
       ['Quero vender meu imóvel. A Markan ajuda?', 'Sim. A Markan trabalha com compra e venda e também faz avaliação de imóveis. Chame no WhatsApp e conte o que você tem.']
     ]
   },
@@ -138,13 +180,9 @@ export default {
   sobre: {
     titulo: 'Conectamos pessoas aos lugares onde desejam viver.',
     paragrafos: [
-      'A Markan Imóveis foi fundada por Samuel Possamai e Jedson Lúcio. Samuel traz mais de vinte anos de experiência em vendas; Jedson atua há mais de cinco anos exclusivamente no mercado imobiliário do litoral sul catarinense, especialmente em Balneário Gaivota e arredores.',
-      'A ideia sempre foi oferecer mais do que a intermediação: fazer da compra, da venda e da locação uma experiência acolhedora, segura e transparente, construindo relações que continuam depois da assinatura.',
-      'Transparência, integridade e dedicação guiam cada atendimento. A sede fica na Av. Beira Mar, em Balneário Gaivota: você pode passar, conversar com a equipe e sair com a visita marcada.'
+      'Fundada por Samuel Possamai e Jedson Lúcio, a Markan atua no litoral sul catarinense, especialmente em Balneário Gaivota. Compra, venda e avaliação de imóveis com atendimento próximo e transparente, da primeira visita à assinatura.',
+      'A sede fica na Av. Beira Mar, em Balneário Gaivota: passe para conversar com a equipe e saia com a visita marcada.'
     ],
-    foto: 'litoral:sede-markan-imoveis',
-    alt: 'Sede da Markan Imóveis, prédio com fachada de vidro na Av. Beira Mar',
-    legenda: 'Sede da Markan, Av. Beira Mar, Balneário Gaivota',
     botao: 'Conversar com a equipe'
   },
 
@@ -196,6 +234,14 @@ export default {
       seoTitulo: 'Terrenos à venda no litoral sul de SC | Markan Imóveis',
       descricao: 'Terrenos em Balneário Gaivota, Passo de Torres e Balneário Arroio do Silva, alguns com parcelamento. Medidas, distância do mar e valores do anúncio.',
       sub: 'Para construir do seu jeito e no seu tempo. Parte dos lotes aceita parcelamento.',
+      foto: 'imovel:222-1107', tipoForm: 'Terreno'
+    },
+    'terrenos-parcelados': {
+      filtro: 'parcelados',
+      titulo: 'Terrenos parcelados no litoral sul de SC',
+      seoTitulo: 'Terrenos parcelados em Balneário Gaivota, sem banco | Markan Imóveis',
+      descricao: 'Terrenos com parcelamento direto e entrada baixa em Balneário Gaivota e região, sem financiamento bancário. Valores e condições do anúncio.',
+      sub: 'Parcelamento direto, sem banco, com entrada baixa. Condições de cada lote conforme o anúncio.',
       foto: 'imovel:222-1107', tipoForm: 'Terreno'
     },
     'imoveis-frente-mar': {

@@ -12,7 +12,16 @@ Site estático (HTML/CSS/JS puros) gerado por um script Node sem dependências. 
 | Gerar o site | `node ferramentas/build.mjs` |
 | Ver no navegador | `node ferramentas/servidor.mjs` → http://localhost:8080 (`PORT=8093` muda a porta) |
 
-Fluxo para atualizar os imóveis: importar → imagens → build → publicar.
+Fluxo para atualizar os imóveis: importar → imagens → build → publicar. O importador percorre todas as páginas da lista do site oficial (/imoveis/2/, /imoveis/3/...).
+
+## Página inicial (enxuta, foco em terrenos)
+
+Ordem: topo com "Terrenos no litoral a partir de {min}" → faixa de confiança → 4 chamadas de venda → 6 terrenos em destaque → carrossel de fotos → 3 casas → sobre + mapa da sede → perguntas → formulário.
+
+- **Números das chamadas** (`{min}`, `{entrada}`, `{nTerrenos}`, `{nTerrenosMar}`, `{nParcelados}`, `{nCasas}`): calculados dos anúncios a cada build. Nada fixo: se o terreno mais barato for vendido, o valor do título muda sozinho. A entrada é lida do texto do anúncio ("Entrada: R$ ...").
+- **Terrenos em destaque**: escolhidos sozinhos (2 mais em conta, 2 parcelados com menor entrada, 2 mais perto do mar).
+- **Carrossel**: fotos em `carrossel.slides` de `config/conteudo.js` (imagem, legenda e para onde leva). Troca a cada 5 s, para ao passar o mouse/focar, tem botão de pausa e não anda sozinho com "reduzir movimento".
+- **Casas**: IDs em `casasSecao.ids`.
 
 ## Onde editar
 
@@ -30,7 +39,7 @@ Os dois vídeos de fundo são montagens de trechos de bancos gratuitos com licen
 
 ## Páginas
 
-`/` · `/imoveis-no-litoral/` · `/casas/` · `/apartamentos/` · `/terrenos/` · `/imoveis-frente-mar/` · `/imoveis-alto-padrao/` · `/regioes/<cidade>/` · `/politica-de-privacidade/`
+`/` · `/imoveis-no-litoral/` · `/casas/` · `/apartamentos/` · `/terrenos/` · `/terrenos-parcelados/` · `/imoveis-frente-mar/` · `/imoveis-alto-padrao/` · `/regioes/<cidade>/` · `/politica-de-privacidade/`
 
 **Páginas tipo x cidade (geradas sozinhas):** `/casas-em-balneario-gaivota/`, `/terrenos-em-balneario-gaivota/`, `/casas-em-passo-de-torres/`, `/terrenos-em-passo-de-torres/`, `/casas-em-balneario-arroio-do-silva/`, `/terrenos-em-balneario-arroio-do-silva/`. Só existe página onde há imóvel anunciado; o texto (quantidade, faixa de valores, bairros, distância do mar, parcelamento) é calculado dos anúncios a cada build. Todas se ligam entre si (trilha de navegação, bloco de buscas por cidade, cards de região e rodapé).
 
@@ -41,7 +50,8 @@ Os dois vídeos de fundo são montagens de trechos de bancos gratuitos com licen
 | terreno balneário gaivota | /terrenos-em-balneario-gaivota/ |
 | casa balneário gaivota / casa na praia gaivota | /casas-em-balneario-gaivota/ |
 | imóveis passo de torres | /regioes/passo-de-torres/ |
-| terreno na praia sc / lote litoral sul | /terrenos/ |
+| terreno na praia sc / lote litoral sul / terreno barato | /terrenos/ |
+| terreno parcelado / sem banco / entrada baixa | /terrenos-parcelados/ |
 | casa perto do mar / frente mar | /imoveis-frente-mar/ |
 | casa alto padrão litoral sc | /imoveis-alto-padrao/ |
 | imobiliária balneário gaivota (marca/institucional) | / |
@@ -89,7 +99,7 @@ Consent Mode v2: tudo começa negado; o aviso de cookies aparece quando a pessoa
 
 ## Publicar (Vercel)
 
-`vercel.json` já aponta para `site/` (sem build no servidor). Rode o build localmente e envie: `vercel --prod`, ou faça commit da pasta `site/` se o repositório estiver ligado à Vercel. Para domínio próprio: adicione na Vercel e troque `BASE_URL`.
+Projeto Vercel **markan-imoveis**, ligado ao GitHub **oHenriqueCorreia/Markan-Imoveis** (branch main). Cada `git push` publica sozinho: a Vercel roda `node ferramentas/build.mjs` e serve a pasta `site/`. No ar: https://markan-imoveis.vercel.app. Deploy manual, se precisar: `vercel deploy --prod` (o `.vercelignore` evita enviar os originais pesados). Para domínio próprio: adicione na Vercel e troque `BASE_URL`.
 
 ## Pendências de informação (não inventadas: confirmar com a Markan)
 
@@ -99,4 +109,4 @@ Consent Mode v2: tudo começa negado; o aviso de cookies aparece quando a pessoa
 - ID do Google Ads, rótulos de conversão, GTM (se for usar) e a URL do CRM.
 - Revisar a política de privacidade (`src/politica.mjs`).
 - Filmagem própria de drone de Balneário Gaivota / Passo de Torres (o Instagram da Markan não pôde ser acessado sem login).
-- Domínio definitivo (hoje `BASE_URL` = site-markan-imoveis.vercel.app, que é o projeto da landing antiga).
+- Domínio próprio (hoje no ar em https://markan-imoveis.vercel.app; ao trocar, ajuste BASE_URL).

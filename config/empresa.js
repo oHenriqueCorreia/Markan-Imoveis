@@ -23,9 +23,10 @@ export default {
     cidade: 'Balneário Gaivota',
     uf: 'SC',
     cep: '', // ainda não confirmado
-    mapa: 'https://www.google.com/maps/search/?api=1&query=-29.163833%2C-49.580833',
-    lat: -29.163833,
-    lng: -49.580833
+    // Sede nova (perfil "Markan Imóveis" no Google Maps, dez/2026)
+    mapa: 'https://maps.google.com/?cid=1126228038906902349',
+    lat: -29.1623393,
+    lng: -49.5794682
   },
 
   // Horário de atendimento: preencha quando a empresa confirmar.
@@ -38,7 +39,7 @@ export default {
   },
 
   // Link do Perfil da Empresa no Google (avaliações). Vazio = não aparece.
-  perfilGoogle: '',
+  perfilGoogle: 'https://maps.google.com/?cid=1126228038906902349',
 
   // Site oficial com todos os anúncios (os cards levam até lá quando o JavaScript não carrega)
   siteOficial: 'https://markanimoveis.com.br/'

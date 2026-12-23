@@ -110,8 +110,12 @@ function analisar(html, url) {
 
 async function main() {
   const urls = new Set();
-  for (const pagina of ['/', '/imoveis/']) {
-    const html = await (await baixar(ORIGEM + pagina)).text();
+  // A lista do site oficial é paginada (/imoveis/2/, /imoveis/3/...): lê todas as páginas
+  const primeira = await (await baixar(`${ORIGEM}/imoveis/`)).text();
+  const ultima = Math.max(1, ...[...primeira.matchAll(/\/imoveis\/(\d+)\/"/g)].map((m) => +m[1]));
+  const paginas = ['/', '/imoveis/', ...Array.from({ length: ultima - 1 }, (_, k) => `/imoveis/${k + 2}/`)];
+  for (const pagina of paginas) {
+    const html = pagina === '/imoveis/' ? primeira : await (await baixar(ORIGEM + pagina)).text();
     for (const m of html.matchAll(/href="(https:\/\/markanimoveis\.com\.br\/imoveis\/\d+-[^"]+\/)"/g)) urls.add(m[1]);
     for (const m of html.matchAll(/href="(?:\.\.\/)?imoveis\/(\d+-[^"]+\/)"/g)) urls.add(`${ORIGEM}/imoveis/${m[1]}`);
   }

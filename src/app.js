@@ -248,6 +248,57 @@
     });
   }
 
+  /* ================= carrossel de fotos ================= */
+  $$('[data-carrossel]').forEach(function (k) {
+    var trilho = $('[data-carrossel-trilho]', k);
+    var slides = $$('.slide', trilho);
+    var contador = $('[data-carrossel-contador]', k);
+    var pausa = $('[data-carrossel-pausa]', k);
+    if (!trilho || slides.length < 2) return;
+    var atual = 0, timer = null, visivel = false, sobre = false, parado = reduzido;
+    function indiceAtual() {
+      var x = trilho.scrollLeft, melhor = 0, d = Infinity;
+      if (x >= trilho.scrollWidth - trilho.clientWidth - 4) return slides.length - 1; // fim da faixa
+      slides.forEach(function (s, i) { var dd = Math.abs(s.offsetLeft - slides[0].offsetLeft - x); if (dd < d) { d = dd; melhor = i; } });
+      return melhor;
+    }
+    function ir(i) {
+      atual = (i + slides.length) % slides.length;
+      if (contador) contador.textContent = (atual + 1) + ' / ' + slides.length;
+      trilho.scrollTo({ left: slides[atual].offsetLeft - slides[0].offsetLeft, behavior: reduzido ? 'auto' : 'smooth' });
+    }
+    function rotulo() {
+      pausa.setAttribute('aria-pressed', parado ? 'true' : 'false');
+      pausa.innerHTML = parado
+        ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg><span class="sr">Retomar troca automática</span>'
+        : '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="sr">Pausar troca automática</span>';
+    }
+    function agendar() {
+      clearInterval(timer); timer = null;
+      if (!parado && visivel && !sobre && !document.hidden) timer = setInterval(function () { ir(atual + 1); }, 5000);
+    }
+    var t;
+    trilho.addEventListener('scroll', function () {
+      clearTimeout(t);
+      t = setTimeout(function () { atual = indiceAtual(); if (contador) contador.textContent = (atual + 1) + ' / ' + slides.length; }, 80);
+    }, { passive: true });
+    $('[data-carrossel-ant]', k).addEventListener('click', function () { ir(atual - 1); agendar(); });
+    $('[data-carrossel-prox]', k).addEventListener('click', function () { ir(atual + 1); agendar(); });
+    trilho.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); ir(atual + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); ir(atual - 1); }
+    });
+    pausa.addEventListener('click', function () { parado = !parado; rotulo(); agendar(); });
+    k.addEventListener('pointerenter', function () { sobre = true; agendar(); });
+    k.addEventListener('pointerleave', function () { sobre = false; agendar(); });
+    k.addEventListener('focusin', function () { sobre = true; agendar(); });
+    k.addEventListener('focusout', function () { sobre = false; agendar(); });
+    trilho.addEventListener('touchstart', function () { parado = true; rotulo(); agendar(); }, { passive: true });
+    document.addEventListener('visibilitychange', agendar);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (it) { visivel = it[0].isIntersecting; agendar(); }, { threshold: .35 }).observe(k);
+    rotulo();
+  });
+
   /* ================= formulários de lead ================= */
   var ultimoEnvio = 0;
   function soDigitos(s) { return (s || '').replace(/\D/g, ''); }
