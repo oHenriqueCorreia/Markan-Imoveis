@@ -16,11 +16,11 @@ Fluxo para atualizar os imóveis: importar → imagens → build → publicar. O
 
 ## Página inicial (enxuta, foco em terrenos)
 
-Visual: topo em vídeo, seções claras, fonte única (Manrope), azul-mar `#0B4A6F` como cor de ação, dourado só no logo. Variáveis no topo de `src/estilo.css`. Logo para fundo claro: `public/img/marca/logo-markan-escuro-*.webp`.
+Visual: topo em vídeo, seções claras, fonte única (Manrope), azul-mar `#0B4A6F` e dourado da marca `#B38F15`. Variáveis no topo de `src/estilo.css`. Logo para fundo claro: `public/img/marca/logo-markan-escuro-*.webp`.
 
 Ordem: topo em vídeo com título que troca de frase → 4 cards de chamadas → terrenos e casas em destaque (carrossel) → faixa dourada de contato → regiões (3 painéis) → sede com mapa → perguntas → formulário (só um, no fim) → rodapé.
 
-Cores: azul-mar = navegar e ver; dourado (`--ouro`, tirado do logo) = falar com a Markan (WhatsApp, visita, formulário).
+Cores: azul-mar = navegar e ver; dourado (`--ouro`, `#B38F15`) = falar com a Markan (WhatsApp, visita, formulário).
 
 - **Título do topo**: frases em `hero.titulos` de `config/conteudo.js`, trocam a cada 4,2 s. A 1ª é a que o Google lê. O botão de pausa do vídeo também para o título; com "reduzir movimento" fica só a 1ª.
 

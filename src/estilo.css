@@ -8,8 +8,8 @@
 :root {
   --mar: #0B4A6F;        /* botões, links, seleção */
   --mar-escuro: #083753;
-  --ouro: #E3B72A;       /* dourado do logo (#B38F15), mais claro para receber texto escuro */
-  --ouro-forte: #F0C740;
+  --ouro: #B38F15;       /* segunda cor da marca, igual ao logo (texto por cima: #062B42) */
+  --ouro-forte: #C6A02A;
   --tinta: #17262E;      /* títulos e rodapé */
   --texto: #4C5C65;
   --linha: #DCE4E8;
@@ -67,7 +67,7 @@ h2 { font-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem); font-weight: 600; lin
 .btn-largo { width: 100%; }
 .btn-primario { background: var(--mar); color: #fff; }
 .btn-primario:hover { background: var(--mar-escuro); }
-.btn-ouro { background: var(--ouro); color: #062B42; }
+.btn-ouro { background: var(--ouro); color: #062B42; font-weight: 700; }
 .btn-ouro:hover { background: var(--ouro-forte); }
 .btn-escuro { background: var(--mar-escuro); color: #fff; }
 .btn-escuro:hover { background: #052A40; }
@@ -87,7 +87,7 @@ h2 { font-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem); font-weight: 600; lin
 .topo-cta { position: relative; margin-left: auto; min-height: 2.875rem; padding: .55rem 1.35rem; border-radius: 999px; font-size: .9375rem; overflow: hidden; isolation: isolate; transition: background-color .2s, scale .3s var(--suave), box-shadow .3s; }
 .topo-cta .ico { width: 1.35rem; height: 1.35rem; }
 .topo-cta::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .75) 50%, transparent 65%); translate: -110% 0; }
-@media (hover: hover) { .topo-cta:hover { scale: 1.05; box-shadow: 0 8px 24px -6px rgba(227, 183, 42, .7); } }
+@media (hover: hover) { .topo-cta:hover { scale: 1.05; box-shadow: 0 8px 24px -6px rgba(179, 143, 21, .7); } }
 .topo-cta:active { scale: .97; }
 @media (max-width: 359px) { .topo-cta { padding-inline: 1rem; font-size: .875rem; } }
 @media (min-width: 1024px) { :root { --topo-h: 5rem; } }
@@ -264,7 +264,7 @@ h2 { font-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem); font-weight: 600; lin
 .painel-texto { position: relative; z-index: 1; display: block; width: 100%; padding: 1.5rem; }
 .painel strong { display: block; font-size: clamp(1.375rem, 1.2rem + .7vw, 1.875rem); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
 .painel-mais > span { display: block; margin-top: .5rem; font-size: .9375rem; line-height: 1.5; }
-.painel-mais > .painel-link { color: var(--ouro-forte); font-weight: 700; text-decoration: underline; text-underline-offset: .3em; }
+.painel-mais > .painel-link { color: var(--ouro); font-weight: 700; text-decoration: underline; text-underline-offset: .3em; }
 @media (max-width: 899px) { .painel a::after { background: linear-gradient(to top, rgba(5, 33, 50, .92), rgba(5, 33, 50, .62) 55%, rgba(5, 33, 50, 0) 85%); } }
 @media (min-width: 900px) {
   .regioes-paineis { display: flex; height: clamp(26rem, 62svh, 34rem); }
@@ -379,7 +379,7 @@ h2 { font-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem); font-weight: 600; lin
 }
 
 /* ---------- rodapé ---------- */
-.rodape { background: var(--mar-escuro); color: #C7D8E2; font-size: .9375rem; padding: clamp(3rem, 5vw, 4.5rem) 0 1.75rem; }
+.rodape { background: #062B42; color: #C7D8E2; font-size: .9375rem; padding: clamp(3rem, 5vw, 4.5rem) 0 1.75rem; }
 .rodape a { text-decoration: none; }
 .rodape a:hover { color: #fff; text-decoration: underline; text-underline-offset: .25em; }
 .rodape :focus-visible { outline-color: #fff; }
