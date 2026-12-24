@@ -117,7 +117,7 @@ export default {
     itens: [
       ['Dá para parcelar o terreno sem banco?', 'Sim, em parte dos lotes o parcelamento é direto, sem financiamento bancário. Entrada, prazo e parcela mudam conforme o lote. Diga quanto quer investir e o corretor mostra as opções.'],
       ['Dá para financiar a casa?', 'Depende do imóvel e da análise do banco. Diga qual casa interessou e o corretor informa as condições.'],
-      ['Moro em outra cidade. Como faço?', 'Você recebe fotos e localização pelo WhatsApp e agenda a visita para quando vier à praia.'],
+      ['Moro em outra cidade. Como faço?', 'A Markan é especialista em negociação imobiliária online. Muitas pessoas, do Brasil e de fora do país, compram seu imóvel na praia sem precisar vir até aqui. Você recebe fotos e localização pelo WhatsApp e, se preferir conhecer antes, agenda uma visita.'],
       ['Quero vender meu imóvel. A Markan ajuda?', 'Sim. A Markan trabalha com compra e venda e também faz avaliação de imóveis. Chame no WhatsApp e conte o que você tem.']
     ]
   },
@@ -125,7 +125,7 @@ export default {
   sobre: {
     titulo: 'Sobre a Markan',
     paragrafos: [
-      'Fundada por Samuel Possamai e Jedson Lúcio, a Markan atua no litoral sul catarinense, especialmente em Balneário Gaivota. Compra, venda e avaliação de imóveis com atendimento próximo e transparente, da primeira visita à assinatura.',
+      'Fundada por Samuel Possamai e Jedson Lúcio, a Markan atua no litoral sul catarinense, especialmente em Balneário Gaivota. Compra, venda e avaliação de imóveis com atendimento próximo e transparente, da primeira visita à escritura.',
       'A sede fica na Av. Beira Mar, em Balneário Gaivota: passe para conversar com a equipe e saia com a visita marcada.'
     ],
     botao: 'Conversar com a equipe'
@@ -143,6 +143,9 @@ export default {
     tipos: ['Casa', 'Apartamento', 'Terreno', 'Imóvel de alto padrão', 'Lançamento', 'Ainda não sei'],
     cidades: ['Balneário Gaivota', 'Passo de Torres', 'Balneário Arroio do Silva', 'Outra cidade do litoral', 'Ainda não sei'],
     faixas: ['Até R$ 300 mil', 'De R$ 300 mil a R$ 600 mil', 'De R$ 600 mil a R$ 1 milhão', 'Acima de R$ 1 milhão'],
+    // Sem LEAD_ENDPOINT, o pedido só chega quando a pessoa toca em enviar no WhatsApp
+    whatsTitulo: 'Falta só enviar no WhatsApp.',
+    whatsTexto: 'Seu pedido já está escrito na conversa com a Markan. Toque em enviar e o atendimento continua por lá. Se o WhatsApp não abriu, use o botão abaixo.',
     sucessoTitulo: 'Recebemos seu pedido.',
     sucessoTexto: 'Um corretor da Markan vai chamar você no WhatsApp com as opções que combinam com o seu perfil. Se preferir, comece a conversa agora.'
   },

@@ -116,9 +116,9 @@ export function criarComponentes({ empresa: E, integracoes: I, conteudo: T, imag
     </div>
     <div class="form-sucesso" hidden tabindex="-1" data-form-sucesso>
       <span class="form-sucesso-ico">${icone('check')}</span>
-      <p class="form-sucesso-titulo">${F.sucessoTitulo}</p>
-      <p>${F.sucessoTexto}</p>
-      <a class="btn btn-primario btn-largo" href="${esc(linkWhats())}" target="_blank" rel="noopener" data-evento="whatsapp_click" data-posicao="${posicao}_sucesso" data-whats-lead>${icone('whatsapp')}Continuar no WhatsApp</a>
+      <p class="form-sucesso-titulo">${I.LEAD_ENDPOINT ? F.sucessoTitulo : F.whatsTitulo}</p>
+      <p>${I.LEAD_ENDPOINT ? F.sucessoTexto : F.whatsTexto}</p>
+      <a class="btn btn-primario btn-largo" href="${esc(linkWhats())}" target="_blank" rel="noopener" data-evento="whatsapp_click" data-posicao="${posicao}_sucesso" data-whats-lead>${icone('whatsapp')}${I.LEAD_ENDPOINT ? 'Continuar no WhatsApp' : 'Abrir o WhatsApp'}</a>
     </div>
   </form>`;
   }

@@ -369,6 +369,8 @@ h2 { font-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem); font-weight: 600; lin
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form-aviso { font-size: .8125rem; line-height: 1.5; }
 .form-aviso a { text-underline-offset: .2em; }
+/* Celular: espaço para o botão fixo do WhatsApp não cobrir o texto */
+@media (max-width: 767px) { .form-aviso { padding-right: 4.5rem; } }
 .form-sucesso { display: grid; gap: .75rem; }
 .form-sucesso:focus { outline: none; }
 .form-sucesso-ico { width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: 50%; background: var(--nevoa); color: var(--mar); }

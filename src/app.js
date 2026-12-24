@@ -425,9 +425,12 @@
       if (!CFG.endpoint) {
         // Sem CRM configurado: leva ao WhatsApp com os dados. Sem confirmação de recebimento, não há generate_lead.
         ultimoEnvio = Date.now();
-        window.open(linkWhats(mensagemLead(dados)), '_blank', 'noopener');
         rastrear('form_submit', Object.assign({ metodo: 'whatsapp' }, info));
         mostrarSucesso(form, dados);
+        // Celular: vai direto para o aplicativo na mesma tela (aba nova pode ser bloqueada). Computador: aba nova.
+        var destino = linkWhats(mensagemLead(dados));
+        if (window.matchMedia('(pointer: coarse)').matches) location.href = destino;
+        else window.open(destino, '_blank', 'noopener');
         return;
       }
 
