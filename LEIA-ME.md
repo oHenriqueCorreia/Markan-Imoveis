@@ -116,7 +116,7 @@ Projeto Vercel **markan-imoveis**, ligado ao GitHub **oHenriqueCorreia/Markan-Im
 - Horário de atendimento, CEP e número da sede.
 - Link do Perfil da Empresa no Google e avaliações autorizadas.
 - Confirmar se a Markan atua em Araranguá, Sombrio e Torres (hoje `ativo: false`).
-- ID do Google Ads, rótulos de conversão, GTM (se for usar) e a URL do CRM.
+- GTM instalado (`GTM-WFGLF5W8`): criar nele as tags do GA4 (`G-TV3VL84P4D`) e do Google Ads. Falta também a URL do CRM.
 - Revisar a política de privacidade (`src/politica.mjs`).
 - Filmagem própria de drone de Balneário Gaivota / Passo de Torres (o Instagram da Markan não pôde ser acessado sem login).
 - Domínio próprio (hoje no ar em https://markan-imoveis.vercel.app; ao trocar, ajuste BASE_URL).

@@ -571,7 +571,7 @@
       var tipo = filtros.elements.tipo ? filtros.elements.tipo.value : '';
       var cidade = filtros.elements.cidade ? filtros.elements.cidade.value : '';
       var n = 0;
-      $$('.listagem [data-imovel]').forEach(function (li) {
+      $$('.listagem li[data-imovel]').forEach(function (li) {
         var ok = (!tipo || li.dataset.tipo === tipo) && (!cidade || li.dataset.cidade === cidade);
         li.hidden = !ok; if (ok) n++;
       });

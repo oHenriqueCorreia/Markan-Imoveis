@@ -206,6 +206,7 @@ function pagina({ caminho, titulo, descricao, corpo, ld = [], inicio = false, og
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+${rastreamentoHead()}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(descricao)}">
@@ -227,7 +228,6 @@ ${semIndex ? '<meta name="robots" content="noindex, follow">' : `<link rel="cano
 ${integracoes.GTM_ID || integracoes.GA4_ID || integracoes.ADS_ID ? '<link rel="preconnect" href="https://www.googletagmanager.com">' : ''}
 ${precarregar}
 <link rel="stylesheet" href="${CSS}">
-${rastreamentoHead()}
 <script type="application/ld+json">${JSON.stringify(grafo).replace(/</g, '\\u003c')}</script>
 </head>
 <body${classe ? ` class="${classe}"` : ''}>

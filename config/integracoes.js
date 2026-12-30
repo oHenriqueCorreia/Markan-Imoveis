@@ -9,7 +9,7 @@ export default {
 
   // Google Tag Manager (ex.: "GTM-XXXXXXX"). Se preenchido, o GTM assume o GA4 e o Google Ads
   // e o site só envia eventos para o dataLayer. Configure as tags no próprio GTM.
-  GTM_ID: '',
+  GTM_ID: 'GTM-WFGLF5W8',
 
   // GA4 direto (usado só quando GTM_ID está vazio). ID real da propriedade da Markan.
   GA4_ID: 'G-TV3VL84P4D',
